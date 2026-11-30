@@ -17,7 +17,7 @@
 	<queryString language="SQL">
 		<![CDATA[SELECT SUM(fd.sub_total) as pv_total, 
 		p.nombre, SUM(fd.cantidad) AS cantidad, 
-		(p.precio_compra * fd.cantidad) AS pc_total, 
+		(p.precio_compra * SUM(fd.cantidad)) AS pc_total,
 		CONCAT(u.primer_nombre, ' ', u.apellido) AS vendedor, 
 		SUM(fd.sub_total) - p.precio_compra * SUM(fd.cantidad) AS ganancia
 FROM facturas_detalle AS fd
@@ -25,7 +25,7 @@ INNER JOIN facturas AS f ON f.id_factura = fd.id_factura
 INNER JOIN productos AS p ON p.id_producto = fd.id_producto
 INNER JOIN usuarios AS u ON u.id_usuario = f.id_usuario
 WHERE f.id_estado != 4 AND DATE(f.fecha) =  $P{fecha}  AND f.id_usuario =  $P{usuario} 
-GROUP BY p.id_producto]]>
+GROUP BY p.id_producto, p.nombre, p.precio_compra, u.primer_nombre, u.apellido]]>
 	</queryString>
 	<field name="pv_total" class="java.lang.Double"/>
 	<field name="nombre" class="java.lang.String"/>

@@ -1,329 +1,375 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.19.1.final using JasperReports Library version 6.19.1-867c00bf88cd4d784d404379d6c05e1b419e8a4c  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="poliza" pageWidth="612" pageHeight="792" columnWidth="582" leftMargin="20" rightMargin="10" topMargin="20" bottomMargin="45" uuid="4e0073c0-1dd4-4b7b-b528-b1bfa4b24a31">
-	<property name="ireport.zoom" value="1.3995221406292004"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="Ferremas Adapter"/>
-	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<parameter name="fechaIni" class="java.util.Date">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="usuario" class="java.lang.Integer">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<queryString>
-		<![CDATA[select 
-	sum(fd.cantidad),
-	p.nombre,
-	p.precio_compra * sum(fd.cantidad) as pc_total,
-	sum(fd.sub_total_descuento) as pv_total,
-	(sum(fd.sub_total_descuento)) - (p.precio_compra * sum(fd.cantidad)) as ganancia,
-	concat(u.primer_nombre,' ',u.apellido) as vendedor
-from facturas_detalle fd
-inner join facturas fac on fac.id_factura = fd.id_factura
-inner join productos p on p.id_producto = fd.id_producto
-inner join usuarios u on fac.id_usuario = u.id_usuario
-inner join estados es on fac.id_estado = es.id_estado
-where es.estado != 'ANULADO' and date(fac.fecha) = $P{fechaIni} and u.id_usuario = $P{usuario}
-group by p.nombre
-order by p.nombre asc]]>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="poliza" pageWidth="612" pageHeight="792" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" whenNoDataType="AllSectionsNoDetail" uuid="4e0073c0-1dd4-4b7b-b528-b1bfa4b24a31">
+	<style name="fila" mode="Transparent" fontName="SansSerif" fontSize="9" vAlign="Middle">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+			<style mode="Opaque" backcolor="#FDECE4"/>
+		</conditionalStyle>
+	</style>
+	<parameter name="fechaIni" class="java.util.Date"/>
+	<parameter name="usuario" class="java.lang.Integer"/>
+	<parameter name="VENDEDOR_TXT" class="java.lang.String"/>
+	<queryString language="SQL">
+		<![CDATA[SELECT CAST(SUM(fd.cantidad) AS SIGNED) AS cantidad,
+       p.nombre AS nombre,
+       CAST(p.precio_compra * SUM(fd.cantidad) AS DECIMAL(14,2)) AS pc_total,
+       CAST(SUM(fd.sub_total_descuento) AS DECIMAL(14,2)) AS pv_total,
+       CAST(SUM(fd.sub_total_descuento) - (p.precio_compra * SUM(fd.cantidad)) AS DECIMAL(14,2)) AS ganancia
+  FROM facturas_detalle fd
+ INNER JOIN facturas fac ON fac.id_factura = fd.id_factura
+ INNER JOIN productos p ON p.id_producto = fd.id_producto
+ INNER JOIN estados es ON es.id_estado = fac.id_estado
+ WHERE es.estado != 'ANULADO' AND DATE(fac.fecha) = $P{fechaIni} AND fac.id_usuario = $P{usuario}
+ GROUP BY p.id_producto, p.nombre, p.precio_compra
+ ORDER BY p.nombre ASC]]>
 	</queryString>
-	<field name="sum(fd.cantidad)" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="sum(fd.cantidad)"/>
-		<property name="com.jaspersoft.studio.field.label" value="sum(fd.cantidad)"/>
-	</field>
-	<field name="nombre" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
-		<property name="com.jaspersoft.studio.field.label" value="nombre"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="productos"/>
-	</field>
-	<field name="pc_total" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="pc_total"/>
-		<property name="com.jaspersoft.studio.field.label" value="pc_total"/>
-	</field>
-	<field name="pv_total" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="pv_total"/>
-		<property name="com.jaspersoft.studio.field.label" value="pv_total"/>
-	</field>
-	<field name="ganancia" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="ganancia"/>
-		<property name="com.jaspersoft.studio.field.label" value="ganancia"/>
-	</field>
-	<field name="vendedor" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="vendedor"/>
-		<property name="com.jaspersoft.studio.field.label" value="vendedor"/>
-	</field>
-	<variable name="pcTotal" class="java.math.BigDecimal" resetType="Column" calculation="Sum">
+	<field name="cantidad" class="java.lang.Long"/>
+	<field name="nombre" class="java.lang.String"/>
+	<field name="pc_total" class="java.math.BigDecimal"/>
+	<field name="pv_total" class="java.math.BigDecimal"/>
+	<field name="ganancia" class="java.math.BigDecimal"/>
+	<variable name="totCant" class="java.lang.Long" calculation="Sum">
+		<variableExpression><![CDATA[$F{cantidad}]]></variableExpression>
+		<initialValueExpression><![CDATA[0L]]></initialValueExpression>
+	</variable>
+	<variable name="totPc" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{pc_total}]]></variableExpression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
 	</variable>
-	<variable name="pvTotal" class="java.math.BigDecimal" resetType="Column" calculation="Sum">
+	<variable name="totPv" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{pv_total}]]></variableExpression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
 	</variable>
-	<variable name="gananciaTotal" class="java.math.BigDecimal" resetType="Column" calculation="Sum">
+	<variable name="totGan" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{ganancia}]]></variableExpression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
 	</variable>
-	<variable name="total_facturado" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{pv_total}]]></variableExpression>
-		<initialValueExpression><![CDATA[$F{pv_total}]]></initialValueExpression>
-	</variable>
-	<variable name="pcTotal_1" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{pc_total}]]></variableExpression>
-	</variable>
-	<variable name="pvTotal_1" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{pv_total}]]></variableExpression>
-		<initialValueExpression><![CDATA[]]></initialValueExpression>
-	</variable>
-	<variable name="gananciaTotal_1" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{ganancia}]]></variableExpression>
-	</variable>
-	<background>
-		<band splitType="Stretch"/>
-	</background>
 	<title>
-		<band height="80" splitType="Stretch">
-			<rectangle radius="10">
-				<reportElement x="0" y="0" width="572" height="72" uuid="cc9b494b-9ae1-45af-b8c8-1d52753ac053"/>
+		<band height="128" splitType="Stretch">
+			<rectangle>
+				<reportElement x="0" y="0" width="572" height="6" forecolor="#C2410C" backcolor="#C2410C"/>
 				<graphicElement>
-					<pen lineWidth="2.0" lineColor="#FC8421"/>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<image scaleImage="RetainShape" hAlign="Left" vAlign="Middle">
+				<reportElement x="0" y="14" width="64" height="56"/>
+				<imageExpression><![CDATA[this.getClass().getResourceAsStream("/static/images/reports-image/ferremas-log.png")]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="72" y="14" width="260" height="26" forecolor="#2B2B2B"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="20" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FERREMAS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="72" y="42" width="300" height="20" forecolor="#C2410C"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Póliza de ingreso por vendedor]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="372" y="16" width="200" height="12" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[EMITIDO]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="372" y="30" width="200" height="16" forecolor="#2B2B2B"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.SimpleDateFormat("dd/MM/yyyy hh:mm a").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="78" width="572" height="1" forecolor="#D9D9D9"/>
+			</line>
+			<rectangle radius="4">
+				<reportElement x="0" y="88" width="572" height="32" forecolor="#F0B89E" backcolor="#FDECE4"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#F0B89E"/>
 				</graphicElement>
 			</rectangle>
 			<staticText>
-				<reportElement x="131" y="19" width="385" height="39" uuid="059e714e-15d9-4bef-a236-e7361c3b4001"/>
-				<textElement textAlignment="Center">
-					<font size="19" isBold="true"/>
+				<reportElement x="12" y="92" width="60" height="10" forecolor="#7A7A7A"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[POLIZA DE INGRESO POR VENDEDOR]]></text>
+				<text><![CDATA[VENDEDOR]]></text>
 			</staticText>
-			<image>
-				<reportElement x="11" y="1" width="120" height="70" uuid="efa566a4-a99c-404c-bd9d-6537ec37cbf5"/>
-				<imageExpression><![CDATA[this.getClass().getResourceAsStream("/static/images/reports-image/ferremas-log.jpeg")]]></imageExpression>
-			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement x="12" y="102" width="330" height="14" forecolor="#2B2B2B"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{VENDEDOR_TXT}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="372" y="92" width="188" height="10" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FECHA DE VENTAS]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="372" y="102" width="188" height="14" forecolor="#2B2B2B"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{fechaIni} == null ? "" : new java.text.SimpleDateFormat("dd/MM/yyyy").format($P{fechaIni})]]></textFieldExpression>
+			</textField>
 		</band>
 	</title>
-	<pageHeader>
-		<band height="50" splitType="Stretch">
-			<textField>
-				<reportElement x="60" y="0" width="294" height="16" uuid="97d61e65-2f9a-4587-bb31-9d0295b18ed7"/>
-				<textElement textAlignment="Center">
-					<font size="12"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{vendedor}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="0" y="0" width="60" height="16" uuid="1373ed53-06fe-4728-8cae-ce47b08fb5ee"/>
-				<textElement>
-					<font size="12" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Vendedor:]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="0" y="20" width="60" height="16" uuid="46fe194d-e0e6-45f4-9151-08e745664191"/>
-				<textElement>
-					<font size="12" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Ventas:]]></text>
-			</staticText>
-			<textField>
-				<reportElement x="60" y="20" width="100" height="16" uuid="989354a9-f26a-4f14-b882-570bc9364d50"/>
-				<textElement textAlignment="Center">
-					<font size="12"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$P{fechaIni}]]></textFieldExpression>
-			</textField>
-			<textField pattern="dd/MM/yyyy h.mm a">
-				<reportElement x="482" y="0" width="100" height="20" uuid="d78bac62-88cc-47c8-a36f-43d969aa10a8"/>
-				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
-			</textField>
-			<line>
-				<reportElement x="0" y="39" width="580" height="1" uuid="805fddaa-8fea-4b75-b3c8-b959e685afd8"/>
-				<graphicElement>
-					<pen lineColor="#FC8421"/>
-				</graphicElement>
-			</line>
-			<line>
-				<reportElement x="0" y="46" width="580" height="1" uuid="aba2d790-7bdc-4617-b86c-83e19d247111"/>
-				<graphicElement>
-					<pen lineColor="#FC8421"/>
-				</graphicElement>
-			</line>
-		</band>
-	</pageHeader>
 	<columnHeader>
-		<band height="30" splitType="Stretch">
+		<band height="24" splitType="Stretch">
+			<rectangle>
+				<reportElement x="0" y="2" width="572" height="20" forecolor="#2B2B2B" backcolor="#2B2B2B"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
 			<staticText>
-				<reportElement x="0" y="8" width="70" height="20" uuid="7ca7fbfe-37d7-4ce7-be46-1edc8eb58fe1"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
+				<reportElement x="0" y="2" width="26" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Cantidad]]></text>
+				<text><![CDATA[#]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="78" y="8" width="165" height="20" uuid="b14a7f3e-d657-4b46-8038-6c2f485eee1b"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
+				<reportElement x="30" y="2" width="240" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Producto]]></text>
+				<text><![CDATA[PRODUCTO]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="375" y="8" width="83" height="20" uuid="e8d92330-d1d7-4973-90d5-6c6b0ccce0c1"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
+				<reportElement x="274" y="2" width="44" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[P.V. Total]]></text>
+				<text><![CDATA[CANT.]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="267" y="8" width="84" height="20" uuid="65d04b6d-387a-4f2e-8927-6373838ffe71"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
+				<reportElement x="322" y="2" width="76" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[P.C. Total]]></text>
+				<text><![CDATA[P.C. TOTAL]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="482" y="8" width="83" height="20" uuid="ada52fd8-8dad-42aa-9c23-1ff3e41890a2"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
+				<reportElement x="402" y="2" width="80" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Ganancia]]></text>
+				<text><![CDATA[P.V. TOTAL]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="486" y="2" width="82" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[GANANCIA]]></text>
 			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="36" splitType="Stretch">
-			<textField>
-				<reportElement x="0" y="0" width="70" height="20" uuid="ba166812-18e7-47ef-a6be-e2b4a0b23e54"/>
-				<textElement textAlignment="Center"/>
-				<textFieldExpression><![CDATA[$F{sum(fd.cantidad)}]]></textFieldExpression>
+		<band height="20" splitType="Stretch">
+			<textField isBlankWhenNull="true">
+				<reportElement style="fila" x="0" y="0" width="572" height="20"/>
+				<textElement/>
+				<textFieldExpression><![CDATA[""]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight">
-				<reportElement x="78" y="0" width="165" height="20" uuid="0cb4030c-20ab-4139-9cf3-5878a79a571a"/>
-				<textElement>
-					<font size="8"/>
+			<textField isBlankWhenNull="true">
+				<reportElement style="fila" x="0" y="0" width="26" height="20" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="fila" stretchType="RelativeToTallestObject" x="30" y="0" width="240" height="20"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nombre}]]></textFieldExpression>
 			</textField>
-			<textField pattern="Q#,##0.00;¤-#,##0.00">
-				<reportElement x="267" y="0" width="86" height="20" uuid="a3d4e589-c1fa-4721-b4ef-060c4694d3da"/>
-				<textElement textAlignment="Center"/>
+			<textField pattern="#,##0" isBlankWhenNull="true">
+				<reportElement style="fila" x="274" y="0" width="44" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression>
+			</textField>
+			<textField pattern="Q #,##0.00;Q -#,##0.00" isBlankWhenNull="true">
+				<reportElement style="fila" x="322" y="0" width="76" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{pc_total}]]></textFieldExpression>
 			</textField>
-			<textField pattern="Q#,##0.00;Q-#,##0.00">
-				<reportElement x="375" y="0" width="83" height="20" uuid="164836af-3508-4d71-ade7-a55b454f9750"/>
-				<textElement textAlignment="Center"/>
+			<textField pattern="Q #,##0.00;Q -#,##0.00" isBlankWhenNull="true">
+				<reportElement style="fila" x="402" y="0" width="80" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{pv_total}]]></textFieldExpression>
 			</textField>
-			<textField pattern="Q#,##0.00;Q-#,##0.00">
-				<reportElement x="482" y="0" width="83" height="20" uuid="280873ef-fc91-49d2-b3fa-e0935fd897bd"/>
-				<textElement textAlignment="Center"/>
+			<textField pattern="Q #,##0.00;Q -#,##0.00" isBlankWhenNull="true">
+				<reportElement style="fila" x="486" y="0" width="82" height="20"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{ganancia}]]></textFieldExpression>
 			</textField>
+			<line>
+				<reportElement positionType="FixRelativeToBottom" x="0" y="19" width="572" height="1" forecolor="#EEEEEE"/>
+			</line>
 		</band>
 	</detail>
-	<columnFooter>
-		<band height="1" splitType="Stretch"/>
-	</columnFooter>
 	<pageFooter>
-		<band height="21" splitType="Stretch">
-			<textField>
-				<reportElement x="0" y="0" width="80" height="20" uuid="23a14dce-7d4a-48c9-8fab-dbe3362cddd6"/>
-				<textElement textAlignment="Right">
-					<font isBold="true"/>
+		<band height="26" splitType="Stretch">
+			<line>
+				<reportElement x="0" y="4" width="572" height="1" forecolor="#D9D9D9"/>
+			</line>
+			<staticText>
+				<reportElement x="0" y="8" width="300" height="14" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+				<text><![CDATA[FERREMAS · Póliza de ingreso por vendedor]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="412" y="8" width="100" height="14" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></textFieldExpression>
 			</textField>
 			<textField evaluationTime="Report">
-				<reportElement x="80" y="0" width="40" height="20" uuid="32fbb3ad-59eb-4e55-9332-abd9ab7b4d43"/>
-				<textElement>
-					<font isBold="true"/>
+				<reportElement x="512" y="8" width="60" height="14" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>
-	<lastPageFooter>
-		<band height="113">
-			<rectangle radius="10">
-				<reportElement x="249" y="2" width="333" height="86" uuid="cb8379b6-5f03-4cbf-91fb-9b8cc3ec678c"/>
+	<summary>
+		<band height="190" splitType="Prevent">
+			<staticText>
+				<reportElement x="0" y="14" width="260" height="20" forecolor="#7A7A7A">
+					<printWhenExpression><![CDATA[$V{REPORT_COUNT} == 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Sin ventas registradas para el vendedor en esta fecha.]]></text>
+			</staticText>
+			<rectangle radius="4">
+				<reportElement x="302" y="10" width="270" height="108" forecolor="#F0B89E" backcolor="#FFFFFF"/>
 				<graphicElement>
-					<pen lineWidth="2.0" lineColor="#FC8421"/>
+					<pen lineWidth="1.0" lineColor="#C2410C"/>
 				</graphicElement>
 			</rectangle>
-			<textField pattern="Q#,##0.00;Q-#,##0.00">
-				<reportElement x="466" y="68" width="100" height="18" uuid="89252840-8644-47c7-aa09-51e8a8295827"/>
-				<textElement textAlignment="Right">
-					<font size="14" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{total_facturado}]]></textFieldExpression>
-			</textField>
 			<staticText>
-				<reportElement x="326" y="68" width="116" height="20" uuid="4370f81d-0fe4-4613-bf01-b19a8996b259"/>
-				<textElement textAlignment="Right">
-					<font size="14" isBold="true"/>
+				<reportElement x="314" y="16" width="130" height="18" forecolor="#2B2B2B"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
 				</textElement>
-				<text><![CDATA[Total Facturado:]]></text>
+				<text><![CDATA[Unidades vendidas]]></text>
 			</staticText>
-			<textField pattern="Q#,##0.00;Q-#,##0.00">
-				<reportElement x="465" y="5" width="100" height="18" uuid="57880feb-b8df-42bb-a247-04fd7657595f"/>
+			<textField pattern="#,##0" isBlankWhenNull="true">
+				<reportElement x="450" y="16" width="110" height="18" forecolor="#2B2B2B"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
-					<font size="12" isBold="true"/>
+					<font fontName="SansSerif" size="10" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{pcTotal_1}]]></textFieldExpression>
-			</textField>
-			<textField pattern="Q#,##0.00;Q-#,##0.00">
-				<reportElement x="465" y="25" width="100" height="18" uuid="21c27340-df4f-4406-aa01-1e79d9cf5130"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
-					<font size="12" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{pvTotal_1}]]></textFieldExpression>
-			</textField>
-			<textField pattern="Q#,##0.00;Q-#,##0.00">
-				<reportElement x="465" y="45" width="100" height="18" uuid="f318b02f-77ed-4100-b1e3-622eead77596"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
-					<font size="12" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{gananciaTotal_1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$V{totCant}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="341" y="5" width="100" height="20" uuid="9000c984-56c2-498c-a09e-dab3a64ebe86"/>
-				<textElement textAlignment="Right">
-					<font size="12" isBold="true"/>
+				<reportElement x="314" y="34" width="130" height="18" forecolor="#2B2B2B"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
 				</textElement>
-				<text><![CDATA[P.C. Total:]]></text>
+				<text><![CDATA[P.C. Total]]></text>
 			</staticText>
-			<staticText>
-				<reportElement x="341" y="25" width="100" height="20" uuid="1cb6cfc5-cdf5-4466-899c-cfd1d51037b7"/>
-				<textElement textAlignment="Right">
-					<font size="12" isBold="true"/>
+			<textField pattern="Q #,##0.00;Q -#,##0.00" isBlankWhenNull="true">
+				<reportElement x="450" y="34" width="110" height="18" forecolor="#2B2B2B"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
 				</textElement>
-				<text><![CDATA[P.V. Total:]]></text>
+				<textFieldExpression><![CDATA[$V{totPc}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="314" y="52" width="130" height="18" forecolor="#2B2B2B"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9"/>
+				</textElement>
+				<text><![CDATA[P.V. Total]]></text>
 			</staticText>
-			<staticText>
-				<reportElement x="341" y="45" width="100" height="20" uuid="132a50a7-dbb5-4c0e-ac5d-feb3ced15ecc"/>
-				<textElement textAlignment="Right">
-					<font size="12" isBold="true"/>
+			<textField pattern="Q #,##0.00;Q -#,##0.00" isBlankWhenNull="true">
+				<reportElement x="450" y="52" width="110" height="18" forecolor="#2B2B2B"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Ganancia:]]></text>
+				<textFieldExpression><![CDATA[$V{totPv}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement x="303" y="72" width="268" height="24" forecolor="#C2410C" backcolor="#C2410C"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="314" y="74" width="130" height="20" forecolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="11" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Ganancia]]></text>
+			</staticText>
+			<textField pattern="Q #,##0.00;Q -#,##0.00" isBlankWhenNull="true">
+				<reportElement x="450" y="74" width="110" height="20" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totGan}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="314" y="98" width="130" height="16" forecolor="#7A7A7A"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<text><![CDATA[Margen sobre venta]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="450" y="98" width="110" height="16" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.text.DecimalFormat("#,##0.00").format($V{totPv}.signum() == 0 ? java.math.BigDecimal.ZERO : $V{totGan}.multiply(new java.math.BigDecimal(100)).divide($V{totPv}, 2, java.math.RoundingMode.HALF_UP)) + " %"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="30" y="166" width="200" height="1" forecolor="#2B2B2B"/>
+			</line>
+			<staticText>
+				<reportElement x="30" y="169" width="200" height="14" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Entregado por]]></text>
 			</staticText>
 			<line>
-				<reportElement x="267" y="65" width="304" height="1" uuid="2d8463cd-fcb5-4bd8-a302-55a91a8d88e6"/>
+				<reportElement x="342" y="166" width="200" height="1" forecolor="#2B2B2B"/>
 			</line>
-			<textField evaluationTime="Report">
-				<reportElement x="80" y="93" width="40" height="20" uuid="a87e1c6c-bd73-48ea-8073-3c538fb7b6c0"/>
-				<textElement>
-					<font isBold="true"/>
+			<staticText>
+				<reportElement x="342" y="169" width="200" height="14" forecolor="#7A7A7A"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="0" y="93" width="80" height="20" uuid="be7089fc-7545-4110-9051-735a3be74595"/>
-				<textElement textAlignment="Right">
-					<font isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
-			</textField>
+				<text><![CDATA[Recibido por]]></text>
+			</staticText>
 		</band>
-	</lastPageFooter>
-	<summary>
-		<band splitType="Stretch"/>
 	</summary>
 </jasperReport>
