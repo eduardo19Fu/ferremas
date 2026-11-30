@@ -39,6 +39,11 @@ export class NotasCreditoService {
     );
   }
 
+  /** Comprobante (PDF, media carta) de la nota de crédito. */
+  getPdf(id: number): Observable<Blob> {
+    return this.httpClient.get(`${this.url}/notas-credito/${id}/pdf`, { responseType: 'blob' });
+  }
+
   getNotaCredito(id: number): Observable<any> {
     return this.httpClient.get<any>(`${this.url}/notas-credito/${id}`).pipe(
       catchError(e => {

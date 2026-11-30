@@ -1,398 +1,453 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.19.1.final using JasperReports Library version 6.19.1-867c00bf88cd4d784d404379d6c05e1b419e8a4c  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rpt_envio" pageWidth="612" pageHeight="792" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="2bf67388-86a7-4069-8751-cef2d9667331">
-	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter"/>
-	<property name="com.jaspersoft.studio.unit." value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
-	<parameter name="idenvio" class="java.lang.Integer"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="rpt_nota_credito" pageWidth="612" pageHeight="396" orientation="Landscape" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="5a0b3b8e-6f3c-4d57-9d5e-2f6f3a7c1e10">
+	<parameter name="ID_NOTA_CREDITO" class="java.lang.Integer"/>
 	<queryString language="SQL">
-		<![CDATA[SELECT 	lpad(e.id_envio,5,'0'),
-                            date_format(e.fecha_pedido, '%d/%m/%Y') as fecha_pedido,
-                            e.referencia,
-                            e.telefono_referencia,
-                            e.total_envio,
-                            cl.nombre,
-                            cl.nit,
-                            cl.direccion,
-                            de.cantidad,
-                            de.sub_total,
-                            CONCAT(CAST((de.descuento * 100) AS CHAR),'%') AS descuento,
-                            de.sub_total_descuento,
-                            p.nombre as nombre_producto,
-                            p.precio_venta
-                FROM envios AS e
-                INNER JOIN detalle_envio AS de ON de.id_envio = e.id_envio
-                INNER JOIN clientes AS cl ON cl.id_cliente = e.id_cliente
-                INNER JOIN productos AS p ON p.id_producto = de.id_producto
-                WHERE e.id_envio =  $P{idenvio}]]>
+		<![CDATA[SELECT LPAD(nc.id_nota_credito, 5, '0') AS no_nota,
+       DATE_FORMAT(nc.fecha_creacion, '%d/%m/%Y') AS fecha,
+       COALESCE(DATE_FORMAT(nc.fecha_pago_limite, '%d/%m/%Y'), '') AS fecha_limite,
+       CAST(COALESCE(nc.id_estado, 0) AS SIGNED) AS id_estado,
+       COALESCE(cl.nombre, '') AS cliente,
+       COALESCE(cl.nit, '') AS nit,
+       COALESCE(cl.direccion, '') AS direccion,
+       COALESCE(cl.telefono, '') AS telefono,
+       TRIM(CONCAT(COALESCE(u.primer_nombre, ''), ' ', COALESCE(u.apellido, ''))) AS emisor,
+       CAST(COALESCE(nc.total, 0) AS DECIMAL(14,2)) AS total,
+       CAST(COALESCE(nc.abono, 0) AS DECIMAL(14,2)) AS abono,
+       CAST(COALESCE(nc.restante, 0) AS DECIMAL(14,2)) AS restante,
+       COALESCE(p.cod_producto, '') AS codigo,
+       COALESCE(p.nombre, '') AS producto,
+       CAST(d.cantidad AS SIGNED) AS cantidad,
+       CAST(COALESCE(d.sub_total, 0) / NULLIF(d.cantidad, 0) AS DECIMAL(14,2)) AS precio,
+       CAST(COALESCE(d.descuento, 0) AS DECIMAL(7,2)) AS descuento,
+       CAST(COALESCE(d.sub_total_descuento, 0) AS DECIMAL(14,2)) AS importe
+  FROM notas_credito nc
+ INNER JOIN notas_credito_detalle d ON d.id_nota_credito = nc.id_nota_credito
+ INNER JOIN productos p ON p.id_producto = d.id_producto
+  LEFT JOIN clientes cl ON cl.id_cliente = nc.id_cliente
+  LEFT JOIN usuarios u ON u.id_usuario = nc.id_usuario
+ WHERE nc.id_nota_credito = $P{ID_NOTA_CREDITO}
+ ORDER BY d.id_nota_detalle]]>
 	</queryString>
-	<field name="lpad(e.id_envio,5,&apos;0&apos;)" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name">
-			<![CDATA[lpad(e.id_envio,5,'0')]]>
-		</property>
-		<property name="com.jaspersoft.studio.field.label">
-			<![CDATA[lpad(e.id_envio,5,'0')]]>
-		</property>
-	</field>
-	<field name="fecha_pedido" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="fecha_pedido"/>
-		<property name="com.jaspersoft.studio.field.label" value="fecha_pedido"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="envios"/>
-	</field>
-	<field name="referencia" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="referencia"/>
-		<property name="com.jaspersoft.studio.field.label" value="referencia"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="envios"/>
-	</field>
-	<field name="telefono_referencia" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="telefono_referencia"/>
-		<property name="com.jaspersoft.studio.field.label" value="telefono_referencia"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="envios"/>
-	</field>
-	<field name="total_envio" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="total_envio"/>
-		<property name="com.jaspersoft.studio.field.label" value="total_envio"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="envios"/>
-	</field>
-	<field name="nombre" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
-		<property name="com.jaspersoft.studio.field.label" value="nombre"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="clientes"/>
-	</field>
-	<field name="nit" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nit"/>
-		<property name="com.jaspersoft.studio.field.label" value="nit"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="clientes"/>
-	</field>
-	<field name="direccion" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="direccion"/>
-		<property name="com.jaspersoft.studio.field.label" value="direccion"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="clientes"/>
-	</field>
-	<field name="cantidad" class="java.lang.Integer">
-		<property name="com.jaspersoft.studio.field.name" value="cantidad"/>
-		<property name="com.jaspersoft.studio.field.label" value="cantidad"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_envio"/>
-	</field>
-	<field name="sub_total" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="sub_total"/>
-		<property name="com.jaspersoft.studio.field.label" value="sub_total"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_envio"/>
-	</field>
-	<field name="descuento" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="descuento"/>
-		<property name="com.jaspersoft.studio.field.label" value="descuento"/>
-	</field>
-	<field name="sub_total_descuento" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="sub_total_descuento"/>
-		<property name="com.jaspersoft.studio.field.label" value="sub_total_descuento"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="detalle_envio"/>
-	</field>
-	<field name="nombre_producto" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
-		<property name="com.jaspersoft.studio.field.label" value="nombre_producto"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="productos"/>
-	</field>
-	<field name="precio_venta" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="precio_venta"/>
-		<property name="com.jaspersoft.studio.field.label" value="precio_venta"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="productos"/>
-	</field>
+	<field name="no_nota" class="java.lang.String"/>
+	<field name="fecha" class="java.lang.String"/>
+	<field name="fecha_limite" class="java.lang.String"/>
+	<field name="id_estado" class="java.lang.Long"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="nit" class="java.lang.String"/>
+	<field name="direccion" class="java.lang.String"/>
+	<field name="telefono" class="java.lang.String"/>
+	<field name="emisor" class="java.lang.String"/>
+	<field name="total" class="java.math.BigDecimal"/>
+	<field name="abono" class="java.math.BigDecimal"/>
+	<field name="restante" class="java.math.BigDecimal"/>
+	<field name="codigo" class="java.lang.String"/>
+	<field name="producto" class="java.lang.String"/>
+	<field name="cantidad" class="java.lang.Long"/>
+	<field name="precio" class="java.math.BigDecimal"/>
+	<field name="descuento" class="java.math.BigDecimal"/>
+	<field name="importe" class="java.math.BigDecimal"/>
 	<background>
-		<band splitType="Stretch"/>
+		<band height="356" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="130" width="572" height="110" forecolor="#F9DADD">
+					<printWhenExpression><![CDATA[$F{id_estado} != null && $F{id_estado}.longValue() == 4L]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="80" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ANULADA]]></text>
+			</staticText>
+		</band>
 	</background>
 	<title>
-		<band height="220" splitType="Stretch">
-			<image scaleImage="FillFrame">
-				<reportElement x="20" y="10" width="158" height="160" uuid="4f60832d-0e14-4e65-901f-a4355a943110"/>
-				<imageExpression><![CDATA[this.getClass().getResourceAsStream("/static/images/reports-image/techos-logo.jpeg")]]></imageExpression>
+		<band height="70">
+			<!-- logotipo (version para fondo claro) -->
+			<image scaleImage="RetainShape" hAlign="Left" vAlign="Top">
+				<reportElement x="0" y="0" width="172" height="45"/>
+				<imageExpression><![CDATA[this.getClass().getResourceAsStream("/static/images/reports-image/logo-ferremas.png")]]></imageExpression>
 			</image>
 			<staticText>
-				<reportElement x="18" y="148" width="208" height="50" isPrintWhenDetailOverflows="true" uuid="f2905273-c25e-4135-8a12-46fcfac10f9b"/>
-				<textElement textAlignment="Center">
-					<font size="12" isBold="true"/>
+				<reportElement x="0" y="49" width="300" height="19" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Top">
+					<font size="7"/>
 				</textElement>
-				<text><![CDATA[Calzada Justo Rufino Barrios
-Media cuadra adelante de la Purina
-Teléfono: 50112831 - 45545833]]></text>
+				<text><![CDATA[Aldea El Terrero Mataquescuintla, Jalapa
+NIT: 34453148  ·  Teléfono: 50024143 - 31450819]]></text>
 			</staticText>
-			<staticText>
-				<reportElement x="240" y="20" width="110" height="30" isPrintWhenDetailOverflows="true" uuid="4cf91b03-ec80-40e0-b76f-4560b1efb475"/>
-				<textElement textAlignment="Right">
-					<font size="19" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Envío No.:]]></text>
-			</staticText>
-			<textField>
-				<reportElement x="350" y="20" width="140" height="30" uuid="cfb07fd9-a9c0-4e1f-8fd0-0d67e9ba45d6"/>
-				<textElement textAlignment="Center">
-					<font size="19"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{lpad(e.id_envio,5,'0')}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="350" y="80" width="80" height="20" uuid="f6b41a24-48ea-43d9-9e98-7a26efe19d3b"/>
-				<textElement textAlignment="Center" verticalAlignment="Top">
-					<font size="11"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{fecha_pedido}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="300" y="80" width="50" height="20" isPrintWhenDetailOverflows="true" uuid="48222101-8400-4482-811c-586426162d62"/>
-				<textElement textAlignment="Right">
-					<font size="11" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Fecha:]]></text>
-			</staticText>
-			<line>
-				<reportElement x="230" y="72" width="290" height="1" uuid="c51316a5-4fe3-4f2a-bdc1-f2c8306a929f"/>
+			<!-- sello de anulada -->
+			<rectangle radius="3">
+				<reportElement x="250" y="14" width="110" height="30" forecolor="#C8283E">
+					<printWhenExpression><![CDATA[$F{id_estado} != null && $F{id_estado}.longValue() == 4L]]></printWhenExpression>
+				</reportElement>
 				<graphicElement>
-					<pen lineWidth="3.0" lineColor="#FC8421"/>
+					<pen lineWidth="1.5" lineColor="#C8283E"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="250" y="14" width="110" height="30" forecolor="#C8283E">
+					<printWhenExpression><![CDATA[$F{id_estado} != null && $F{id_estado}.longValue() == 4L]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="15" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ANULADA]]></text>
+			</staticText>
+			<!-- ficha del documento -->
+			<rectangle radius="4">
+				<reportElement x="392" y="2" width="180" height="60" forecolor="#DFE6EA" backcolor="#F4F8FA"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DFE6EA"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="392" y="2" width="4" height="60" forecolor="#F4BE4A" backcolor="#F4BE4A"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="406" y="8" width="160" height="10" forecolor="#227A99"/>
+				<textElement>
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NOTA DE CRÉDITO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="406" y="21" width="30" height="20" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Bottom">
+					<font size="9"/>
+				</textElement>
+				<text><![CDATA[No.]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="432" y="18" width="132" height="24" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
+					<font size="18" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{no_nota}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="406" y="45" width="158" height="1" forecolor="#DFE6EA"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DFE6EA"/>
+				</graphicElement>
+			</line>
+			<staticText>
+				<reportElement x="406" y="48" width="80" height="12" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Fecha de emisión]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="486" y="48" width="78" height="12" forecolor="#10303D"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+			</textField>
+			<!-- filete de marca -->
+			<line>
+				<reportElement x="0" y="68" width="572" height="1" forecolor="#E3E7EC"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#E3E7EC"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement x="0" y="68" width="64" height="1" forecolor="#F4BE4A"/>
+				<graphicElement>
+					<pen lineWidth="2.0" lineColor="#F4BE4A"/>
 				</graphicElement>
 			</line>
 		</band>
 	</title>
 	<pageHeader>
-		<band height="54" splitType="Stretch">
-			<line>
-				<reportElement x="1" y="0" width="570" height="1" uuid="d34573cb-1385-49de-bfe4-f88b2babb4d0"/>
-				<graphicElement>
-					<pen lineWidth="3.0" lineColor="#FC8421"/>
-				</graphicElement>
-			</line>
-			<textField textAdjust="StretchHeight">
-				<reportElement x="90" y="6" width="220" height="18" uuid="7950b8f3-1f43-4a5c-baf4-1e13532517f1"/>
-				<textElement>
-					<font size="9"/>
+		<band height="42" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="4" width="60" height="12" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{nombre}]]></textFieldExpression>
+				<text><![CDATA[CLIENTE]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="60" y="3" width="350" height="13" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="369" y="6" width="100" height="18" uuid="7e6cc24a-6938-4146-a148-2d32cb25c2d4"/>
-				<textElement>
+			<staticText>
+				<reportElement x="430" y="4" width="30" height="12" forecolor="#6B7280"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[NIT]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="466" y="3" width="106" height="13" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
 					<font size="9"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nit}]]></textFieldExpression>
 			</textField>
-			<textField textAdjust="StretchHeight">
-				<reportElement x="90" y="32" width="472" height="18" uuid="25a805ef-1e14-47bf-9f9b-2f758d49c42d"/>
-				<textElement>
+			<staticText>
+				<reportElement x="0" y="16" width="60" height="12" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DIRECCIÓN]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true" textAdjust="ScaleFont">
+				<reportElement x="60" y="15" width="350" height="13" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
 					<font size="9"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{direccion}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="30" y="6" width="50" height="18" isPrintWhenDetailOverflows="true" uuid="46a8c3ae-39bb-48e0-855b-56378747065e"/>
-				<textElement textAlignment="Right">
-					<font size="9" isBold="true"/>
+				<reportElement x="410" y="16" width="50" height="12" forecolor="#6B7280"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Cliente:]]></text>
+				<text><![CDATA[TELÉFONO]]></text>
 			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="466" y="15" width="106" height="13" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{telefono}]]></textFieldExpression>
+			</textField>
 			<staticText>
-				<reportElement x="332" y="6" width="30" height="18" isPrintWhenDetailOverflows="true" uuid="57371a74-b0fa-486f-9132-6829b1c55bd7"/>
-				<textElement textAlignment="Right">
-					<font size="9" isBold="true"/>
+				<reportElement x="0" y="28" width="60" height="12" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[NIT:]]></text>
+				<text><![CDATA[EMITIDA POR]]></text>
 			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="60" y="27" width="300" height="13" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{emisor}]]></textFieldExpression>
+			</textField>
 			<staticText>
-				<reportElement x="30" y="32" width="50" height="18" isPrintWhenDetailOverflows="true" uuid="843f8fa4-c134-4202-bbb7-6fd3d7da9141"/>
-				<textElement textAlignment="Right">
-					<font size="9" isBold="true"/>
+				<reportElement x="380" y="28" width="80" height="12" forecolor="#6B7280"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Dirección:]]></text>
+				<text><![CDATA[PAGO LÍMITE]]></text>
 			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="466" y="27" width="106" height="13" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha_limite}]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageHeader>
 	<columnHeader>
-		<band height="36" splitType="Stretch">
-			<rectangle>
-				<reportElement x="30" y="15" width="489" height="21" backcolor="rgba(250, 151, 37, 0.6901961)" uuid="bd426004-1e33-400d-85ad-4fcb55815590"/>
+		<band height="16">
+			<rectangle radius="3">
+				<reportElement x="0" y="0" width="572" height="16" forecolor="#10303D" backcolor="#10303D"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
 			</rectangle>
 			<staticText>
-				<reportElement x="47" y="15" width="84" height="20" uuid="80760b57-c705-4933-ba6b-8883882842d3">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0fd6759f-f65c-4268-bb82-2e3cc14d891c"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font size="9" isBold="true"/>
-				</textElement>
-				<text><![CDATA[PRODUCTO]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="192" y="15" width="50" height="20" uuid="3a0546e4-a3fb-4fda-8ca4-50f58f2f95db">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8ae74d87-7405-4383-ad12-2f755800c09e"/>
-				</reportElement>
+				<reportElement x="4" y="1" width="36" height="14" forecolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9" isBold="true"/>
+					<font size="7.5" isBold="true"/>
 				</textElement>
 				<text><![CDATA[CANT.]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="262" y="15" width="60" height="20" uuid="752b7038-4021-4815-8682-e6393c342acb">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="524c0916-481b-4b8a-afaf-fc0d39dfc880"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9" isBold="true"/>
+				<reportElement x="48" y="1" width="54" height="14" forecolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7.5" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CÓDIGO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="106" y="1" width="192" height="14" forecolor="#FFFFFF"/>
+				<textElement verticalAlignment="Middle">
+					<font size="7.5" isBold="true"/>
+				</textElement>
+				<text><![CDATA[PRODUCTO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="300" y="1" width="74" height="14" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7.5" isBold="true"/>
 				</textElement>
 				<text><![CDATA[PRECIO]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="342" y="15" width="60" height="20" uuid="0ce9af83-548c-4360-977c-f091eff3479c">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e587fab9-56ed-434d-8c0e-e476b306a46b"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9" isBold="true"/>
+				<reportElement x="380" y="1" width="74" height="14" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7.5" isBold="true"/>
 				</textElement>
 				<text><![CDATA[DESCUENTO]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="422" y="15" width="70" height="20" uuid="7c21de92-261f-4e67-82c3-c0646a3beeae">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2dd32bb7-f025-4110-9ce7-2783bca2fdea"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9" isBold="true"/>
+				<reportElement x="462" y="1" width="102" height="14" forecolor="#FFFFFF"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7.5" isBold="true"/>
 				</textElement>
-				<text><![CDATA[SUB TOTAL]]></text>
+				<text><![CDATA[IMPORTE]]></text>
 			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="22" splitType="Stretch">
-			<textField textAdjust="StretchHeight">
-				<reportElement x="47" y="2" width="134" height="20" uuid="97bc5d40-862a-4e81-833b-8b51784761a7">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0fd6759f-f65c-4268-bb82-2e3cc14d891c"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{nombre_producto}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="192" y="2" width="50" height="20" uuid="805e61d1-1fd0-44dd-8573-06f8c80a7eaf">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="8ae74d87-7405-4383-ad12-2f755800c09e"/>
-				</reportElement>
+		<band height="17">
+			<textField pattern="#,##0">
+				<reportElement x="4" y="1" width="36" height="14" forecolor="#10303D"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cantidad}]]></textFieldExpression>
 			</textField>
-			<textField pattern="Q#,##0.00;¤-#,##0.00">
-				<reportElement x="262" y="2" width="72" height="20" uuid="0a4a0a02-6690-48d5-be85-8158ec4339d7">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="524c0916-481b-4b8a-afaf-fc0d39dfc880"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+			<textField isBlankWhenNull="true">
+				<reportElement x="48" y="1" width="54" height="14" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Middle">
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{precio_venta}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="106" y="1" width="192" height="14" isPrintWhenDetailOverflows="true" forecolor="#10303D"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{producto}]]></textFieldExpression>
+			</textField>
+			<textField pattern="Q#,##0.00;¤-#,##0.00">
+				<reportElement x="300" y="1" width="74" height="14" forecolor="#10303D"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="342" y="2" width="60" height="20" uuid="986da69d-453a-477a-9da1-be396a67ad1a">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e587fab9-56ed-434d-8c0e-e476b306a46b"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement x="380" y="1" width="74" height="14" forecolor="#6B7280"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{descuento}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{descuento} == null || $F{descuento}.signum() == 0) ? "—" : new java.text.DecimalFormat("#,##0.##").format($F{descuento}) + "%"]]></textFieldExpression>
 			</textField>
-			<textField pattern="Q#,##0.00;¤-#,##0.00">
-				<reportElement x="422" y="2" width="70" height="20" uuid="ce07c056-6f9b-4379-b24f-910eb2fc1857">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="2dd32bb7-f025-4110-9ce7-2783bca2fdea"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="8"/>
+			<textField textAdjust="ScaleFont" pattern="Q#,##0.00;¤-#,##0.00">
+				<reportElement x="462" y="1" width="102" height="14" forecolor="#10303D"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{sub_total_descuento}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{importe}]]></textFieldExpression>
 			</textField>
+			<line>
+				<reportElement x="0" y="16" width="572" height="1" forecolor="#EEF0F3"/>
+				<graphicElement>
+					<pen lineWidth="0.5" lineColor="#EEF0F3"/>
+				</graphicElement>
+			</line>
 		</band>
 	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
 	<pageFooter>
-		<band height="50" splitType="Stretch">
+		<band height="12" splitType="Stretch">
 			<textField>
-				<reportElement x="10" y="10" width="100" height="30" uuid="d4beffa6-e363-48b4-8986-d533b67c8953"/>
-				<textElement textAlignment="Right">
-					<font size="9"/>
+				<reportElement x="432" y="0" width="100" height="12" forecolor="#6B7280"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Pagina " + $V{PAGE_NUMBER}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></textFieldExpression>
 			</textField>
 			<textField evaluationTime="Report">
-				<reportElement x="110" y="10" width="100" height="30" uuid="c1e5a2a0-10f8-4e4d-b407-3dc1e8b3e0bf"/>
-				<textElement textAlignment="Left">
-					<font size="9"/>
+				<reportElement x="532" y="0" width="40" height="12" forecolor="#6B7280"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>
-	<lastPageFooter>
-		<band height="61">
-			<textField pattern="Q#,##0.00;¤-#,##0.00">
-				<reportElement x="440" y="10" width="120" height="30" uuid="891540ef-30e4-45fc-9fe4-d4bbe6f179ed"/>
-				<textElement>
-					<font size="12"/>
+	<summary>
+		<band height="74" splitType="Prevent">
+			<!-- totales -->
+			<rectangle radius="4">
+				<reportElement x="330" y="2" width="242" height="62" forecolor="#DFE6EA" backcolor="#F4F8FA"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DFE6EA"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="330" y="2" width="4" height="62" forecolor="#F4BE4A" backcolor="#F4BE4A"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="346" y="7" width="100" height="12" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{total_envio}]]></textFieldExpression>
+				<text><![CDATA[TOTAL]]></text>
+			</staticText>
+			<textField pattern="Q#,##0.00;¤-#,##0.00" isBlankWhenNull="true">
+				<reportElement x="456" y="7" width="108" height="12" forecolor="#10303D"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="346" y="21" width="100" height="12" forecolor="#6B7280"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ABONO]]></text>
+			</staticText>
+			<textField pattern="Q#,##0.00;¤-#,##0.00" isBlankWhenNull="true">
+				<reportElement x="456" y="21" width="108" height="12" forecolor="#10303D"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{abono}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement x="1" y="0" width="570" height="1" uuid="b1a14a2b-1581-49f4-a8d7-282769ece531"/>
+				<reportElement x="346" y="36" width="218" height="1" forecolor="#DFE6EA"/>
 				<graphicElement>
-					<pen lineWidth="3.0" lineColor="#FC8421"/>
+					<pen lineWidth="0.75" lineColor="#DFE6EA"/>
 				</graphicElement>
 			</line>
 			<staticText>
-				<reportElement x="380" y="10" width="50" height="30" isPrintWhenDetailOverflows="true" uuid="936dd87c-518c-42ec-9842-65fc983f72b2"/>
-				<textElement textAlignment="Right">
-					<font size="12" isBold="true"/>
+				<reportElement x="346" y="42" width="100" height="16" forecolor="#227A99"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[TOTAL:]]></text>
+				<text><![CDATA[SALDO RESTANTE]]></text>
 			</staticText>
-			<textField>
-				<reportElement x="10" y="46" width="100" height="14" uuid="2094bc9e-f366-4555-89db-08f5ea5366fa"/>
-				<textElement textAlignment="Right">
-					<font size="9"/>
+			<textField pattern="Q#,##0.00;¤-#,##0.00" isBlankWhenNull="true">
+				<reportElement x="446" y="39" width="118" height="22" forecolor="#10303D"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Pagina " + $V{PAGE_NUMBER}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{restante}]]></textFieldExpression>
 			</textField>
-			<textField evaluationTime="Report">
-				<reportElement x="110" y="46" width="100" height="14" uuid="cb9af66b-3daf-4490-b53d-a55bf3f9e776"/>
-				<textElement textAlignment="Left">
-					<font size="9"/>
-				</textElement>
-				<textFieldExpression><![CDATA[" de " + $V{PAGE_NUMBER}]]></textFieldExpression>
-			</textField>
-		</band>
-	</lastPageFooter>
-	<summary>
-		<band height="76" splitType="Stretch">
-			<textField textAdjust="StretchHeight">
-				<reportElement x="110" y="21" width="270" height="20" isRemoveLineWhenBlank="true" uuid="06d63057-10bb-49ad-a158-1fee21846fb9"/>
-				<textFieldExpression><![CDATA[$F{referencia}]]></textFieldExpression>
-			</textField>
+			<!-- firma -->
+			<line>
+				<reportElement x="0" y="52" width="190" height="1" forecolor="#10303D"/>
+			</line>
 			<staticText>
-				<reportElement x="10" y="21" width="90" height="20" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" uuid="69d62845-7978-4481-8ed3-8cd96c148381"/>
-				<textElement textAlignment="Right">
-					<font size="10" isBold="true"/>
+				<reportElement x="0" y="55" width="190" height="12" forecolor="#6B7280"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[REFERENCIA:]]></text>
+				<text><![CDATA[FIRMA DEL CLIENTE]]></text>
 			</staticText>
-			<staticText>
-				<reportElement x="402" y="21" width="66" height="20" isRemoveLineWhenBlank="true" isPrintWhenDetailOverflows="true" uuid="59f0713d-fd94-4008-ac07-4dbe2a4e8fa6"/>
-				<textElement textAlignment="Right">
-					<font size="10" isBold="true"/>
-				</textElement>
-				<text><![CDATA[TELÉFONO:]]></text>
-			</staticText>
-			<textField>
-				<reportElement x="480" y="21" width="82" height="20" isRemoveLineWhenBlank="true" uuid="ccdffa20-cbb0-4b91-b839-a2f5988b90da"/>
-				<textFieldExpression><![CDATA[$F{telefono_referencia}]]></textFieldExpression>
-			</textField>
 		</band>
 	</summary>
 </jasperReport>
