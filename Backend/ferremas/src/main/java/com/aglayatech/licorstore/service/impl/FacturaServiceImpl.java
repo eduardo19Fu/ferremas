@@ -15,6 +15,7 @@ import javax.sql.DataSource;
 
 import com.aglayatech.licorstore.model.TipoFactura;
 import com.aglayatech.licorstore.repository.ITipoFacturaRepository;
+import com.aglayatech.licorstore.repository.IUsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -42,6 +43,9 @@ public class FacturaServiceImpl implements IFacturaService {
 
 	@Autowired
 	private ITipoFacturaRepository tipoFacturaRepository;
+
+	@Autowired
+	private IUsuarioRepository usuarioRepository;
 
 	@Autowired
 	protected DataSource localDataSource;
@@ -98,6 +102,7 @@ public class FacturaServiceImpl implements IFacturaService {
 		InputStream file = getClass().getResourceAsStream("/reports/poliza.jrxml");
 		params.put("usuario", usuario);
 		params.put("fechaIni", fecha);
+		params.put("VENDEDOR_TXT", nombreVendedor(usuario));
 
 		JasperReport jasperReport = JasperCompileManager.compileReport(file);
 		JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, params, con);
@@ -167,7 +172,7 @@ public class FacturaServiceImpl implements IFacturaService {
 			params.put("FECHA_INICIO", inicio);
 			params.put("FECHA_FIN_EXCLUSIVA", finExclusivo);
 			params.put("FECHA_TXT", new java.text.SimpleDateFormat("dd/MM/yyyy").format(inicio));
-			params.put("VENDEDOR_TXT", nombreVendedor(con, idUsuario));
+			params.put("VENDEDOR_TXT", nombreVendedor(idUsuario));
 
 			JasperReport reporte = JasperCompileManager.compileReport(plantilla);
 			JasperPrint impresion = JasperFillManager.fillReport(reporte, params, con);
@@ -198,7 +203,7 @@ public class FacturaServiceImpl implements IFacturaService {
 			params.put("FECHA_INICIO", inicio);
 			params.put("FECHA_FIN_EXCLUSIVA", finExclusivo);
 			params.put("ANIO", anio);
-			params.put("VENDEDOR_TXT", nombreVendedor(con, idUsuario));
+			params.put("VENDEDOR_TXT", nombreVendedor(idUsuario));
 
 			JasperReport reporte = JasperCompileManager.compileReport(plantilla);
 			JasperPrint impresion = JasperFillManager.fillReport(reporte, params, con);
@@ -225,17 +230,14 @@ public class FacturaServiceImpl implements IFacturaService {
 		return salida.toByteArray();
 	}
 
-	private String nombreVendedor(Connection con, int idUsuario) throws SQLException {
+	private String nombreVendedor(int idUsuario) {
 		if (idUsuario == 0) {
 			return "Todos";
 		}
-		try (java.sql.PreparedStatement ps = con.prepareStatement(
-				"SELECT TRIM(CONCAT(COALESCE(primer_nombre, ''), ' ', COALESCE(apellido, ''))) FROM usuarios WHERE id_usuario = ?")) {
-			ps.setInt(1, idUsuario);
-			try (java.sql.ResultSet rs = ps.executeQuery()) {
-				return rs.next() ? rs.getString(1) : "Desconocido";
-			}
-		}
+		return usuarioRepository.findById(idUsuario)
+				.map(u -> ((u.getPrimerNombre() == null ? "" : u.getPrimerNombre()) + " "
+						+ (u.getApellido() == null ? "" : u.getApellido())).trim())
+				.orElse("Desconocido");
 	}
 
 	protected ByteArrayOutputStream getByteArrayOutputStream(JasperPrint jasperPrint) throws JRException {
