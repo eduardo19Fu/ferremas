@@ -31,5 +31,12 @@ public interface INotaCreditoService {
 	/** Detalle (productos) de una nota de credito, paginado. */
 	public org.springframework.data.domain.Page<com.aglayatech.licorstore.model.dto.DetalleNotaCreditoItem> findDetalle(Integer idNota, org.springframework.data.domain.Pageable pageable);
 
+	/**
+	 * Comprobante (PDF, media carta) de una nota de credito.
+	 *
+	 * @throws com.aglayatech.licorstore.generics.ReglaNegocioException si la nota no existe o el reporte no se pudo generar
+	 */
+	public byte[] generarComprobante(Integer idNota);
+
     public org.springframework.data.domain.Page<NotaCredito> searchByEstado(String termino, Estado estado, org.springframework.data.domain.Pageable pageable);
 }

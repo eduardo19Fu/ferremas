@@ -240,6 +240,17 @@ public class NotaCreditoApiController {
 		return notaCreditoService.findDetalle(idNota, org.springframework.data.domain.PageRequest.of(Math.max(page, 0), pageSize, order));
 	}
 
+	/** Comprobante (PDF, media carta) de una nota de credito. */
+	@org.springframework.security.access.annotation.Secured({"ROLE_ADMIN", "ROLE_COBRADOR"})
+	@GetMapping("/notas-credito/{id}/pdf")
+	public ResponseEntity<byte[]> comprobante(@PathVariable("id") Integer idNota) {
+		byte[] pdf = notaCreditoService.generarComprobante(idNota);
+		return ResponseEntity.ok()
+				.header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "inline; filename=nota-credito-" + idNota + ".pdf")
+				.contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+				.body(pdf);
+	}
+
 	@GetMapping("/notas-credito/paginado")
 	public org.springframework.data.domain.Page<NotaCredito> paginado(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "0") int page,
 			@org.springframework.web.bind.annotation.RequestParam(defaultValue = "10") int size,

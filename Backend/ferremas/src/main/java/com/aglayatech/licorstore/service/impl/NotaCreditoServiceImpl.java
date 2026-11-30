@@ -26,6 +26,9 @@ public class NotaCreditoServiceImpl implements INotaCreditoService {
     private INotaCreditoRepository notaCreditoRepository;
 
     @Autowired
+    private javax.sql.DataSource dataSource;
+
+    @Autowired
     private IEstadoService estadoService;
 
     @Autowired
@@ -119,5 +122,22 @@ public class NotaCreditoServiceImpl implements INotaCreditoService {
 	@Override
 	public org.springframework.data.domain.Page<NotaCredito> searchByEstado(String termino, Estado estado, org.springframework.data.domain.Pageable pageable) {
 		return notaCreditoRepository.searchByEstado(termino == null ? "" : termino.trim(), estado, pageable);
+	}
+
+	@Override
+	public byte[] generarComprobante(Integer idNota) {
+		if (!notaCreditoRepository.existsById(idNota)) {
+			throw new ReglaNegocioException(HttpStatus.NOT_FOUND, "La nota de crédito no se encuentra registrada.");
+		}
+		java.util.Map<String, Object> params = new java.util.HashMap<>();
+		params.put("ID_NOTA_CREDITO", idNota);
+		try (java.sql.Connection con = dataSource.getConnection();
+				java.io.InputStream plantilla = getClass().getResourceAsStream("/reports/rpt_nota_credito.jrxml")) {
+			net.sf.jasperreports.engine.JasperReport reporte = net.sf.jasperreports.engine.JasperCompileManager.compileReport(plantilla);
+			net.sf.jasperreports.engine.JasperPrint impresion = net.sf.jasperreports.engine.JasperFillManager.fillReport(reporte, params, con);
+			return net.sf.jasperreports.engine.JasperExportManager.exportReportToPdf(impresion);
+		} catch (Exception e) {
+			throw new ReglaNegocioException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo generar el comprobante de la nota de crédito: " + e.getMessage());
+		}
 	}
 }

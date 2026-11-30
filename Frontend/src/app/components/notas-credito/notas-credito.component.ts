@@ -46,6 +46,31 @@ export class NotasCreditoComponent extends ListaPaginada<NotaCredito> implements
   /** Ids de las notas que se estan anulando (bloquea el boton y muestra el loading). */
   anulando = new Set<number>();
 
+  /** Ids de las notas cuyo comprobante se esta generando. */
+  imprimiendo = new Set<number>();
+
+  /** Abre el comprobante de la nota en una pestaña nueva. */
+  imprimir(nota: NotaCredito): void {
+    const id = nota.idNotaCredito;
+    if (this.imprimiendo.has(id)) {
+      return;
+    }
+    this.imprimiendo.add(id);
+
+    this.notasService.getPdf(id).subscribe(
+      pdf => {
+        this.imprimiendo.delete(id);
+        const url = window.URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+        window.open(url, '_blank');
+        setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+      },
+      () => {
+        this.imprimiendo.delete(id);
+        swal.fire('No se pudo generar el comprobante', 'Intente de nuevo en unos segundos.', 'error');
+      }
+    );
+  }
+
   /** Una nota solo puede anularse mientras esta activa (estado 1). */
   puedeAnularse(nota: NotaCredito): boolean {
     return nota.estado?.idEstado === 1 && !this.anulando.has(nota.idNotaCredito);
