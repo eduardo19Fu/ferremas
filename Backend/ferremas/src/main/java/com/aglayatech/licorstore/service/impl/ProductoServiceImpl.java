@@ -75,6 +75,11 @@ public class ProductoServiceImpl implements IProductoService {
 	}
 
 	@Override
+	public Producto findByIdForUpdate(Integer idproducto) {
+		return repoProducto.findByIdForUpdate(idproducto).orElse(null);
+	}
+
+	@Override
 	public Producto save(Producto producto) {
 		return repoProducto.save(producto);
 	}

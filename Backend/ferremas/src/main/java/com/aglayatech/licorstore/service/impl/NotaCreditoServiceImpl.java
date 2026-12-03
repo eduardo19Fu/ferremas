@@ -26,6 +26,9 @@ public class NotaCreditoServiceImpl implements INotaCreditoService {
     private INotaCreditoRepository notaCreditoRepository;
 
     @Autowired
+    private javax.sql.DataSource dataSource;
+
+    @Autowired
     private IEstadoService estadoService;
 
     @Autowired
@@ -52,6 +55,52 @@ public class NotaCreditoServiceImpl implements INotaCreditoService {
     @Override
     public NotaCredito save(NotaCredito notaCredito) {
         return notaCreditoRepository.save(notaCredito);
+    }
+
+    @Override
+    @Transactional
+    public NotaCredito crear(NotaCredito nota) {
+        if (nota.getItems() == null || nota.getItems().isEmpty()) {
+            throw new ReglaNegocioException(HttpStatus.BAD_REQUEST, "La nota de crédito debe tener al menos un producto.");
+        }
+        Estado activo = estadoService.findById(1);
+        if (activo == null) {
+            throw new ReglaNegocioException(HttpStatus.INTERNAL_SERVER_ERROR, "El estado ACTIVO no está configurado en el sistema.");
+        }
+
+        // valida y descuenta antes de guardar; un producto repetido en varias lineas acumula sobre el mismo registro bloqueado
+        for (DetalleNotaCredito item : nota.getItems()) {
+            if (item.getProducto() == null || item.getProducto().getIdProducto() == null) {
+                throw new ReglaNegocioException(HttpStatus.BAD_REQUEST, "Hay una línea sin producto.");
+            }
+            if (item.getCantidad() <= 0) {
+                throw new ReglaNegocioException(HttpStatus.BAD_REQUEST, "La cantidad de cada producto debe ser mayor a cero.");
+            }
+            Producto producto = productoService.findByIdForUpdate(item.getProducto().getIdProducto());
+            if (producto == null) {
+                throw new ReglaNegocioException(HttpStatus.NOT_FOUND, "Uno de los productos de la nota ya no existe.");
+            }
+            if (producto.getStock() < item.getCantidad()) {
+                throw new ReglaNegocioException(HttpStatus.CONFLICT, "Stock insuficiente de \"" + producto.getNombre()
+                        + "\": disponible " + producto.getStock() + ", solicitado " + item.getCantidad() + ".");
+            }
+            item.setProducto(producto);
+
+            // el stock se descuenta ya para que las lineas siguientes del mismo producto lo vean actualizado
+            MovimientoProducto movimiento = new MovimientoProducto();
+            movimiento.setTipoMovimiento(movimientoService.findTipoMovimiento("NOTA"));
+            movimiento.setUsuario(nota.getUsuario());
+            movimiento.setProducto(producto);
+            movimiento.setStockInicial(producto.getStock());
+            movimiento.setCantidad(item.getCantidad());
+            movimientoService.save(movimiento);
+
+            producto.setStock(producto.getStock() - item.getCantidad());
+            productoService.save(producto);
+        }
+
+        nota.setEstado(activo);
+        return notaCreditoRepository.save(nota);
     }
 
     @Override
@@ -119,5 +168,22 @@ public class NotaCreditoServiceImpl implements INotaCreditoService {
 	@Override
 	public org.springframework.data.domain.Page<NotaCredito> searchByEstado(String termino, Estado estado, org.springframework.data.domain.Pageable pageable) {
 		return notaCreditoRepository.searchByEstado(termino == null ? "" : termino.trim(), estado, pageable);
+	}
+
+	@Override
+	public byte[] generarComprobante(Integer idNota) {
+		if (!notaCreditoRepository.existsById(idNota)) {
+			throw new ReglaNegocioException(HttpStatus.NOT_FOUND, "La nota de crédito no se encuentra registrada.");
+		}
+		java.util.Map<String, Object> params = new java.util.HashMap<>();
+		params.put("ID_NOTA_CREDITO", idNota);
+		try (java.sql.Connection con = dataSource.getConnection();
+				java.io.InputStream plantilla = getClass().getResourceAsStream("/reports/rpt_nota_credito.jrxml")) {
+			net.sf.jasperreports.engine.JasperReport reporte = net.sf.jasperreports.engine.JasperCompileManager.compileReport(plantilla);
+			net.sf.jasperreports.engine.JasperPrint impresion = net.sf.jasperreports.engine.JasperFillManager.fillReport(reporte, params, con);
+			return net.sf.jasperreports.engine.JasperExportManager.exportReportToPdf(impresion);
+		} catch (Exception e) {
+			throw new ReglaNegocioException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo generar el comprobante de la nota de crédito: " + e.getMessage());
+		}
 	}
 }

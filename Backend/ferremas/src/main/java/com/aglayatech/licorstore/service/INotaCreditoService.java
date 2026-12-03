@@ -15,6 +15,16 @@ public interface INotaCreditoService {
 
     public NotaCredito save(NotaCredito notaCredito);
 
+	/**
+	 * Crea una nota de credito activa y descuenta del inventario las existencias de sus productos, registrando un
+	 * movimiento "NOTA" por cada linea. Todo en una sola transaccion: si algo falla no queda nada guardado.
+	 * El stock se lee de la base (bloqueado), no del producto que llega en la peticion.
+	 *
+	 * @throws com.aglayatech.licorstore.generics.ReglaNegocioException si la nota no tiene lineas validas, un producto no
+	 *         existe o no hay existencias suficientes
+	 */
+	public NotaCredito crear(NotaCredito notaCredito);
+
     public void delete(Integer idNota);
 
 	/**
@@ -30,6 +40,13 @@ public interface INotaCreditoService {
 
 	/** Detalle (productos) de una nota de credito, paginado. */
 	public org.springframework.data.domain.Page<com.aglayatech.licorstore.model.dto.DetalleNotaCreditoItem> findDetalle(Integer idNota, org.springframework.data.domain.Pageable pageable);
+
+	/**
+	 * Comprobante (PDF, media carta) de una nota de credito.
+	 *
+	 * @throws com.aglayatech.licorstore.generics.ReglaNegocioException si la nota no existe o el reporte no se pudo generar
+	 */
+	public byte[] generarComprobante(Integer idNota);
 
     public org.springframework.data.domain.Page<NotaCredito> searchByEstado(String termino, Estado estado, org.springframework.data.domain.Pageable pageable);
 }

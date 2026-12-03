@@ -219,15 +219,21 @@ export class CreateNotaComponent implements OnInit {
         this.router.navigate(['/notas-credito/index']);
         swal.fire('Pedido Realizado', `Nota No. ${response.notaCredito.idNotaCredito} creada satisfactoriamente.`, 'success');
         this.myBuscarTexto.nativeElement.focus();
-
-      // AQÍ VA EL CÓDIGO PARA GENERAR EL PDF
-      this.print(response.notaCredito);
+        this.print(response.notaCredito);
       }
     );
   }
 
+  /** Abre el comprobante de la nota de crédito en una pestaña nueva. */
   print(nota: NotaCredito): void {
-    console.log("imprimiendo");
+    this.notaService.getPdf(nota.idNotaCredito).subscribe(
+      pdf => {
+        const url = window.URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+        window.open(url, '_blank');
+        setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+      },
+      () => swal.fire('No se pudo generar el comprobante', 'La nota se guardó; puede imprimirla desde el listado.', 'warning')
+    );
   }
 
 }
