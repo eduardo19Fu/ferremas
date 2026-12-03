@@ -15,6 +15,16 @@ public interface INotaCreditoService {
 
     public NotaCredito save(NotaCredito notaCredito);
 
+	/**
+	 * Crea una nota de credito activa y descuenta del inventario las existencias de sus productos, registrando un
+	 * movimiento "NOTA" por cada linea. Todo en una sola transaccion: si algo falla no queda nada guardado.
+	 * El stock se lee de la base (bloqueado), no del producto que llega en la peticion.
+	 *
+	 * @throws com.aglayatech.licorstore.generics.ReglaNegocioException si la nota no tiene lineas validas, un producto no
+	 *         existe o no hay existencias suficientes
+	 */
+	public NotaCredito crear(NotaCredito notaCredito);
+
     public void delete(Integer idNota);
 
 	/**
