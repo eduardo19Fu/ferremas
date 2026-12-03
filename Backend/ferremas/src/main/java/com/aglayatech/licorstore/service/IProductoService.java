@@ -24,6 +24,9 @@ public interface IProductoService {
 	public Page<Producto> search(String termino, Pageable pageable);
 	
 	public Producto findById(Integer idproducto);
+
+	/** Producto bloqueado para escritura hasta el fin de la transaccion en curso (debe llamarse dentro de una). */
+	public Producto findByIdForUpdate(Integer idproducto);
 	
 	public Producto save(Producto producto);
 	

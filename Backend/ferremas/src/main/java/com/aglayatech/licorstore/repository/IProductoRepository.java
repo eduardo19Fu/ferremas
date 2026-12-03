@@ -25,6 +25,11 @@ public interface IProductoRepository extends JpaRepository<Producto, Integer> {
 	// Busqueda paginada por nombre o codigo (sin distinguir mayusculas)
 	Page<Producto> findByNombreContainingIgnoreCaseOrCodProductoContainingIgnoreCase(String nombre, String codigo, Pageable pageable);
 	
+	/** Lee el producto bloqueandolo hasta el final de la transaccion, para descontar stock sin pisar ventas concurrentes. */
+	@org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+	@Query("select p from Producto p where p.idProducto = :id")
+	Optional<Producto> findByIdForUpdate(@Param("id") Integer id);
+
 	@Query("select p from Producto p where p.codProducto = :codigo")
 	Optional<Producto> findByCodigo(@Param("codigo") String codigo);
 	

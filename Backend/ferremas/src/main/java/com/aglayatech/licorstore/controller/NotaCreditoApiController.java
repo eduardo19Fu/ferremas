@@ -3,14 +3,9 @@ package com.aglayatech.licorstore.controller;
 import com.aglayatech.licorstore.generics.ErroresHandler;
 import com.aglayatech.licorstore.generics.ReglaNegocioException;
 import com.aglayatech.licorstore.model.Estado;
-import com.aglayatech.licorstore.model.MovimientoProducto;
 import com.aglayatech.licorstore.model.NotaCredito;
-import com.aglayatech.licorstore.model.DetalleNotaCredito;
-import com.aglayatech.licorstore.model.Producto;
 import com.aglayatech.licorstore.service.IEstadoService;
-import com.aglayatech.licorstore.service.IMovimientoProductoService;
 import com.aglayatech.licorstore.service.INotaCreditoService;
-import com.aglayatech.licorstore.service.IProductoService;
 import com.aglayatech.licorstore.service.IUsuarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,12 +44,6 @@ public class NotaCreditoApiController {
 
     @Autowired
     private IUsuarioService usuarioService;
-
-    @Autowired
-    private IProductoService serviceProducto;
-
-    @Autowired
-    private IMovimientoProductoService serviceMovimiento;
 
     @GetMapping(value = "/notas-credito")
     public List<NotaCredito> getNotasCredito() {
@@ -151,19 +140,9 @@ public class NotaCreditoApiController {
         }
 
         try {
-            Estado estado = estadoService.findById(1);
-            logger.info("Estado obtenido -> {}", estado);
-            notaCredito.setEstado(estado);
             logger.info("Nota de Credito a operar -> {}", notaCredito);
-            newNotaCredito = notaCreditoService.save(notaCredito);
+            newNotaCredito = notaCreditoService.crear(notaCredito);
             logger.info("Nota de credito guardada en base de datos: {}", newNotaCredito);
-
-            // Actualiza el stock de los productos que forman parte de cada una de las lineas de la factura
-            for (DetalleNotaCredito item : newNotaCredito.getItems()) {
-                if (this.updateExistencias(item.getProducto(), item.getCantidad(), "nota".toUpperCase())){
-                    this.movimiento(item.getProducto(), newNotaCredito, item.getCantidad(), "nota".toUpperCase());
-                }
-            }
         } catch(DataAccessException e) {
             logger.error("Error durante el consumo del API => {}", e.getMessage());
             response.put("mensaje", "¡Ha ocurrido un error en la base de datos!");
@@ -180,45 +159,6 @@ public class NotaCreditoApiController {
         response.put("mensaje", "¡Nota de crédtio guardad con éxito!");
         response.put("notaCredito", newNotaCredito);
         return new ResponseEntity<Map<String, Object>>(response, HttpStatus.CREATED);
-    }
-
-    /**
-     * Método que realiza la actualización de productos dependiendo del tipo de operación que se esté realizando
-     * en producción.
-     * @param producto objeto del tipo Producto para realizar la operación.
-     * @param cantidad variable de tipo entera que indica la cantidad de existencias del Producto a operar.
-     * @param tipoMovimiento objeto de tipo String que indica el tipo de operación a realizarse
-     * @return boolean
-     * */
-    private boolean updateExistencias(Producto producto, int cantidad, String tipoMovimiento) {
-        Producto productoUpdated = new Producto();
-
-        if (tipoMovimiento.equals("nota".toUpperCase())) {
-            producto.setStock(producto.getStock() - cantidad);
-        } else if (tipoMovimiento.equals("anulacion nota".toUpperCase())) {
-            producto.setStock(producto.getStock() + cantidad);
-        }
-
-        productoUpdated = serviceProducto.save(producto);
-        return (productoUpdated != null ? true : false);
-    }
-
-    /**
-     * Método encargado de llevar a cabo el procesamiento del tipo de movimiento realizandose durante la operación de creación
-     * de la nota de crédito.
-     * @param producto objeto de tipo Producto
-     * */
-    private void movimiento(Producto producto, NotaCredito notaCredito, int cantidad, String tipoMovimiento) {
-
-        MovimientoProducto movimiento = new MovimientoProducto();
-
-        movimiento.setTipoMovimiento(serviceMovimiento.findTipoMovimiento(tipoMovimiento));
-        movimiento.setUsuario(notaCredito.getUsuario());
-        movimiento.setProducto(producto);
-        movimiento.setStockInicial(producto.getStock());
-        movimiento.setCantidad(cantidad);
-
-        serviceMovimiento.save(movimiento);
     }
 
 	private static final java.util.Map<String, String> SORT_NOTA = com.aglayatech.licorstore.generics.SortParam.keys("idNotaCredito", "cliente.nombre", "abono", "total", "restante", "usuario.usuario", "fechaCreacion", "fechaPagoLimite", "estado.estado");

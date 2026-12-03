@@ -59,6 +59,52 @@ public class NotaCreditoServiceImpl implements INotaCreditoService {
 
     @Override
     @Transactional
+    public NotaCredito crear(NotaCredito nota) {
+        if (nota.getItems() == null || nota.getItems().isEmpty()) {
+            throw new ReglaNegocioException(HttpStatus.BAD_REQUEST, "La nota de crédito debe tener al menos un producto.");
+        }
+        Estado activo = estadoService.findById(1);
+        if (activo == null) {
+            throw new ReglaNegocioException(HttpStatus.INTERNAL_SERVER_ERROR, "El estado ACTIVO no está configurado en el sistema.");
+        }
+
+        // valida y descuenta antes de guardar; un producto repetido en varias lineas acumula sobre el mismo registro bloqueado
+        for (DetalleNotaCredito item : nota.getItems()) {
+            if (item.getProducto() == null || item.getProducto().getIdProducto() == null) {
+                throw new ReglaNegocioException(HttpStatus.BAD_REQUEST, "Hay una línea sin producto.");
+            }
+            if (item.getCantidad() <= 0) {
+                throw new ReglaNegocioException(HttpStatus.BAD_REQUEST, "La cantidad de cada producto debe ser mayor a cero.");
+            }
+            Producto producto = productoService.findByIdForUpdate(item.getProducto().getIdProducto());
+            if (producto == null) {
+                throw new ReglaNegocioException(HttpStatus.NOT_FOUND, "Uno de los productos de la nota ya no existe.");
+            }
+            if (producto.getStock() < item.getCantidad()) {
+                throw new ReglaNegocioException(HttpStatus.CONFLICT, "Stock insuficiente de \"" + producto.getNombre()
+                        + "\": disponible " + producto.getStock() + ", solicitado " + item.getCantidad() + ".");
+            }
+            item.setProducto(producto);
+
+            // el stock se descuenta ya para que las lineas siguientes del mismo producto lo vean actualizado
+            MovimientoProducto movimiento = new MovimientoProducto();
+            movimiento.setTipoMovimiento(movimientoService.findTipoMovimiento("NOTA"));
+            movimiento.setUsuario(nota.getUsuario());
+            movimiento.setProducto(producto);
+            movimiento.setStockInicial(producto.getStock());
+            movimiento.setCantidad(item.getCantidad());
+            movimientoService.save(movimiento);
+
+            producto.setStock(producto.getStock() - item.getCantidad());
+            productoService.save(producto);
+        }
+
+        nota.setEstado(activo);
+        return notaCreditoRepository.save(nota);
+    }
+
+    @Override
+    @Transactional
     public NotaCredito anular(Integer idNota, Usuario usuario) {
         NotaCredito nota = notaCreditoRepository.findById(idNota)
                 .orElseThrow(() -> new ReglaNegocioException(HttpStatus.NOT_FOUND, "La nota de crédito no se encuentra registrada."));
