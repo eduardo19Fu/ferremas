@@ -1,3 +1,5 @@
+import { environment } from '../../environments/environment';
+
 export const global = {
-    url: 'http://localhost:8082/api'
+    url: environment.apiUrl
 };
