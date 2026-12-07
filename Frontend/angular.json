@@ -20,7 +20,8 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "src/.htaccess"
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
@@ -142,5 +143,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "33523502-6921-4f8a-87d9-284204135dcf"
   }
 }
