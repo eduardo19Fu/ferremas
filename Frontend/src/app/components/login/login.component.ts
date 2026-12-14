@@ -56,7 +56,8 @@ export class LoginComponent implements OnInit {
         this.authService.guardarUsuario(response.access_token);
         this.authService.guardarToken(response.access_token);
 
-        window.location.href = '/home';
+        // Se resuelve contra <base href> para funcionar tambien cuando la app vive en una subcarpeta (ej. /sitio/).
+        window.location.href = new URL('home', document.baseURI).href;
       },
       error => {
         this.cargando = false;

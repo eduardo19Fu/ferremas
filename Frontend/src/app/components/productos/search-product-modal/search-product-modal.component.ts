@@ -4,6 +4,7 @@ import { ListaPaginada } from 'src/app/utils/lista-paginada';
 import { Component, OnInit } from '@angular/core';
 import { Producto } from 'src/app/models/producto';
 import { ProductoService } from '../../../services/producto.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-search-product-modal',
@@ -13,6 +14,9 @@ import { ProductoService } from '../../../services/producto.service';
 export class SearchProductModalComponent extends ListaPaginada<Producto> implements OnInit {
 
   title: string;
+
+  readonly imagenesUrl = `${environment.apiUrl}/uploads/img`;
+  readonly sinImagenUrl = `${environment.authUrl}/images/no-image.jpg`;
 
   constructor(
     private productoService: ProductoService
